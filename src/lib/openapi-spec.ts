@@ -148,7 +148,7 @@ export const openApiSpec = {
                   cvData: { $ref: "#/components/schemas/CvData" },
                   templateId: {
                     type: "string",
-                    enum: ["modern", "minimal", "sidebar", "academic"],
+                    enum: ["modern", "minimal", "sidebar", "academic", "professional"],
                     description: "Template to use for PDF generation",
                   },
                   accentColor: {

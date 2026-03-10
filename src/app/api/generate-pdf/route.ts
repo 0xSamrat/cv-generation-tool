@@ -4,7 +4,7 @@ import { getTemplate } from "@/templates/registry";
 import { validateApiKey } from "@/lib/api-auth";
 import type { CvData } from "@/types/cv";
 
-const VALID_TEMPLATES = ["modern", "minimal", "sidebar", "academic"];
+const VALID_TEMPLATES = ["modern", "minimal", "sidebar", "academic", "professional"];
 
 export async function POST(req: NextRequest) {
   const authError = validateApiKey(req);

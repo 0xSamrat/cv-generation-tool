@@ -1,5 +1,6 @@
 export interface Contact {
   name: string;
+  title?: string;
   email: string;
   phone: string;
   location: string;
@@ -37,13 +38,29 @@ export interface Project {
   url?: string;
 }
 
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  date?: string;
+  url?: string;
+}
+
+export interface SkillGroup {
+  id: string;
+  category: string;
+  items: string[];
+}
+
 export interface CvData {
   contact: Contact;
   summary: string;
   experience: Experience[];
   education: Education[];
-  skills: string[];
+  skills: SkillGroup[];
   projects: Project[];
+  hackathons: Achievement[];
+  hackathonsSectionTitle: string;
   certifications: string[];
   languages: string[];
 }

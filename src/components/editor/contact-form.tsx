@@ -29,6 +29,15 @@ export function ContactForm({ contact, onChange }: ContactFormProps) {
             placeholder="Jane Doe"
           />
         </div>
+        <div className="col-span-2">
+          <Label htmlFor="title">Professional Title</Label>
+          <Input
+            id="title"
+            value={contact.title || ""}
+            onChange={(e) => update("title", e.target.value)}
+            placeholder="Senior Software Engineer | Full-Stack Developer"
+          />
+        </div>
         <div>
           <Label htmlFor="email">Email</Label>
           <Input

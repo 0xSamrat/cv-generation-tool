@@ -1,11 +1,13 @@
 {
   "contact": {
     "name": "Jane Doe",
+    "title": "Senior Full-Stack Engineer | React & Node.js",
     "email": "jane@example.com",
     "phone": "+1 555-0123",
     "location": "San Francisco, CA",
-    "linkedin": "linkedin.com/in/janedoe",
-    "github": "github.com/janedoe"
+    "linkedin": "https://linkedin.com/in/janedoe",
+    "github": "https://github.com/janedoe",
+    "website": ""
   },
   "summary": "Full-stack engineer with 5+ years building scalable web applications. Passionate about developer experience, clean architecture, and shipping fast.",
   "experience": [
@@ -49,16 +51,21 @@
     }
   ],
   "skills": [
-    "TypeScript",
-    "React",
-    "Node.js",
-    "PostgreSQL",
-    "AWS",
-    "Docker",
-    "GraphQL",
-    "Python",
-    "Git",
-    "Kubernetes"
+    {
+      "id": "skill-1",
+      "category": "Programming Languages",
+      "items": ["TypeScript", "JavaScript", "Python", "SQL"]
+    },
+    {
+      "id": "skill-2",
+      "category": "Frameworks & Libraries",
+      "items": ["React", "Node.js", "GraphQL", "Express"]
+    },
+    {
+      "id": "skill-3",
+      "category": "Cloud & Infrastructure",
+      "items": ["AWS", "Docker", "Kubernetes", "Git", "PostgreSQL"]
+    }
   ],
   "projects": [
     {
@@ -66,9 +73,26 @@
       "name": "DevTools CLI",
       "description": "Open-source CLI tool for scaffolding full-stack projects with best practices baked in.",
       "technologies": ["TypeScript", "Node.js", "Commander.js"],
-      "url": "github.com/janedoe/devtools-cli"
+      "url": "https://github.com/janedoe/devtools-cli"
     }
   ],
+  "hackathons": [
+    {
+      "id": "hack-1",
+      "title": "ETHGlobal Hackathon - 1st Place",
+      "description": "Built a decentralized identity verification system using zero-knowledge proofs.",
+      "date": "March 2024",
+      "url": "https://devpost.com/janedoe/project"
+    },
+    {
+      "id": "hack-2",
+      "title": "Google Cloud AI Hackathon - Finalist",
+      "description": "Developed an AI-powered resume analyzer with real-time feedback.",
+      "date": "January 2024",
+      "url": ""
+    }
+  ],
+  "hackathonsSectionTitle": "Hackathons & Achievements",
   "certifications": [
     "AWS Solutions Architect – Associate"
   ],

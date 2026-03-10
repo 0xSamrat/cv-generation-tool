@@ -9,6 +9,7 @@ export const cvDataSchema = {
       type: "object",
       properties: {
         name: { type: "string", description: "Full name" },
+        title: { type: "string", description: "Professional title/tagline, e.g. 'Senior Software Engineer' or empty string if not available" },
         email: { type: "string", description: "Email address" },
         phone: { type: "string", description: "Phone number" },
         location: { type: "string", description: "City, State/Country" },
@@ -16,7 +17,7 @@ export const cvDataSchema = {
         github: { type: "string", description: "GitHub URL or empty string if not available" },
         website: { type: "string", description: "Personal website URL or empty string if not available" },
       },
-      required: ["name", "email", "phone", "location", "linkedin", "github", "website"],
+      required: ["name", "title", "email", "phone", "location", "linkedin", "github", "website"],
       additionalProperties: false,
     },
     summary: {
@@ -97,8 +98,17 @@ export const cvDataSchema = {
     },
     skills: {
       type: "array",
-      items: { type: "string" },
-      description: "List of skills (technical, soft, tools, etc.)",
+      description: "Skills organized into 3-6 categories (e.g. 'Programming Languages', 'Frameworks & Tools', 'Cloud & Infrastructure'). Group related skills together.",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "Unique identifier (use format: skill-1, skill-2, etc.)" },
+          category: { type: "string", description: "Category name, e.g. 'Programming Languages'" },
+          items: { type: "array", items: { type: "string" }, description: "Individual skills in this category" },
+        },
+        required: ["id", "category", "items"],
+        additionalProperties: false,
+      },
     },
     projects: {
       type: "array",
@@ -122,6 +132,29 @@ export const cvDataSchema = {
         additionalProperties: false,
       },
     },
+    hackathons: {
+      type: "array",
+      description: "Hackathons, competitions, awards, and achievements",
+      items: {
+        type: "object",
+        properties: {
+          id: {
+            type: "string",
+            description: "Unique identifier (use format: hack-1, hack-2, etc.)",
+          },
+          title: { type: "string", description: "Title of the hackathon, competition, or achievement" },
+          description: { type: "string", description: "Description of what was achieved or built" },
+          date: { type: "string", description: "Date or date range (e.g. 'March 2024' or 'Jan 2024 - Feb 2024') or empty string if not available" },
+          url: { type: "string", description: "URL to project/certificate/achievement or empty string if not available" },
+        },
+        required: ["id", "title", "description", "date", "url"],
+        additionalProperties: false,
+      },
+    },
+    hackathonsSectionTitle: {
+      type: "string",
+      description: "Custom title for the hackathons/achievements section. Default to 'Hackathons & Achievements' if not specified in CV.",
+    },
     certifications: {
       type: "array",
       items: { type: "string" },
@@ -140,6 +173,8 @@ export const cvDataSchema = {
     "education",
     "skills",
     "projects",
+    "hackathons",
+    "hackathonsSectionTitle",
     "certifications",
     "languages",
   ],

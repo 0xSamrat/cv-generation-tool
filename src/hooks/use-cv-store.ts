@@ -10,6 +10,8 @@ const emptyCv: CvData = {
   education: [],
   skills: [],
   projects: [],
+  hackathons: [],
+  hackathonsSectionTitle: "Hackathons & Achievements",
   certifications: [],
   languages: [],
 };

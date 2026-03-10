@@ -5,8 +5,9 @@ import { ContactForm } from "./contact-form";
 import { SummaryForm } from "./summary-form";
 import { ExperienceForm } from "./experience-form";
 import { EducationForm } from "./education-form";
-import { SkillsForm } from "./skills-form";
+import { SkillGroupsForm, TagListForm } from "./skills-form";
 import { ProjectsForm } from "./projects-form";
+import { HackathonsForm } from "./hackathons-form";
 import type { CvData } from "@/types/cv";
 
 interface CvEditorProps {
@@ -45,7 +46,7 @@ export function CvEditor({ cvData, onChange }: CvEditorProps) {
       />
       <Separator />
 
-      <SkillsForm
+      <SkillGroupsForm
         skills={cvData.skills}
         onChange={(skills) => update({ skills })}
       />
@@ -57,14 +58,22 @@ export function CvEditor({ cvData, onChange }: CvEditorProps) {
       />
       <Separator />
 
-      <SkillsForm
+      <HackathonsForm
+        hackathons={cvData.hackathons}
+        sectionTitle={cvData.hackathonsSectionTitle}
+        onChange={(hackathons) => update({ hackathons })}
+        onTitleChange={(hackathonsSectionTitle) => update({ hackathonsSectionTitle })}
+      />
+      <Separator />
+
+      <TagListForm
         skills={cvData.certifications}
         onChange={(certifications) => update({ certifications })}
         label="Certifications"
       />
       <Separator />
 
-      <SkillsForm
+      <TagListForm
         skills={cvData.languages}
         onChange={(languages) => update({ languages })}
         label="Languages"

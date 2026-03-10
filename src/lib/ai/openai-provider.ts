@@ -19,7 +19,7 @@ export class OpenAiProvider implements AiProvider {
         {
           role: "system",
           content:
-            "You are a CV parser. Extract all information exactly as it appears — do not fabricate any details. If a section is missing, use an empty array or empty string.",
+            "You are a CV parser. Extract all information exactly as it appears — do not fabricate any details. If a section is missing, use an empty array or empty string. Group skills into 3-6 meaningful categories (e.g. 'Programming Languages', 'Frameworks & Tools', 'Cloud & Infrastructure'). Extract the professional title/tagline if present under the name. Extract hackathons, competitions, awards, and achievements into the hackathons array. Use 'Hackathons & Achievements' as the default hackathonsSectionTitle, or use the actual section title from the CV if different.",
         },
         {
           role: "user",
@@ -50,13 +50,14 @@ export class OpenAiProvider implements AiProvider {
       messages: [
         {
           role: "system",
-          content: `You are a CV tailoring expert. Given a structured CV and a job description, rewrite ONLY the summary and experience bullet points to better match the role. Reorder skills to put the most relevant ones first.
+          content: `You are a CV tailoring expert. Given a structured CV and a job description, rewrite ONLY the summary and experience bullet points to better match the role. Reorder skill groups and skills within groups to put the most relevant ones first.
 
 STRICT RULES:
 - Do NOT change names, titles, companies, dates, institutions, or any factual field
 - Do NOT invent skills or experience that are not already present
 - Do NOT remove any entries — only reword bullets and the summary
-- Keep all IDs exactly the same`,
+- Keep all IDs exactly the same
+- Keep skill group categories and items intact — only reorder them`,
         },
         {
           role: "user",

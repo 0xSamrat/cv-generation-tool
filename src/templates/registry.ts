@@ -29,6 +29,13 @@ export const templates: CvTemplate[] = [
     thumbnail: "/templates/academic.png",
     accentColors: ["#1e3a5f", "#8b0000"],
   },
+  {
+    id: "professional",
+    name: "Professional",
+    description: "Traditional ATS-friendly layout, centered headings, 90+ ATS score",
+    thumbnail: "/templates/professional.png",
+    accentColors: [],
+  },
 ];
 
 export function getTemplate(id: string): CvTemplate | undefined {
