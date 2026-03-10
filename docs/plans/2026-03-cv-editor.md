@@ -13,7 +13,7 @@ The core insight: most people have one master CV but need a targeted version for
 |---|---|---|
 | Framework | **Next.js 15** | Full-stack in one project — API + UI together |
 | PDF Parsing | **pdfjs-dist** | Extracts text from uploaded PDFs server-side |
-| AI (parsing + tailoring) | **Claude API** (`@anthropic-ai/sdk`) | Structures raw CV text into typed data; rewrites content to match job descriptions |
+| AI (parsing + tailoring) | **OpenAI API** (`openai`) — swappable via provider abstraction | Structures raw CV text into typed data; rewrites content to match job descriptions |
 | PDF Generation | **Typst** (`@myriaddreamin/typst-ts-node-compiler`) | ~200ms compile, near-LaTeX quality, no system dependencies |
 | UI | **shadcn/ui + Tailwind CSS** | Polished components, no runtime overhead |
 | Drag-to-reorder | **@dnd-kit/sortable** | Reorder bullet points and sections |
@@ -82,9 +82,9 @@ Download PDF
 **Step by step:**
 
 1. **Upload** — Drag-and-drop or click to upload a PDF CV (≤10 MB)
-2. **Parse** — Server extracts text with pdfjs, sends to Claude → returns structured `CvData`
+2. **Parse** — Server extracts text with pdfjs, sends to AI → returns structured `CvData`
 3. **Pick template** — Choose from 4 templates shown as thumbnail cards. Can switch at any time.
-4. **Tailor** *(optional)* — Paste a job description and click "Tailor CV". Claude rewrites the summary, rewords bullet points, and reorders skills to match the role — without fabricating any experience. User reviews all changes in the editor before downloading.
+4. **Tailor** *(optional)* — Paste a job description and click "Tailor CV". AI rewrites the summary, rewords bullet points, and reorders skills to match the role — without fabricating any experience. User reviews all changes in the editor before downloading.
 5. **Edit** — Two-column layout: form editor on the left, live PDF preview on the right (auto-refreshes ~500ms after changes)
 6. **Download** — Click Download → server compiles with Typst → browser saves `cv.pdf`
 
@@ -93,10 +93,10 @@ Download PDF
 ## API Endpoints
 
 ### `POST /api/parse-cv`
-Accepts an uploaded PDF. Extracts raw text with pdfjs, then sends it to Claude using tool-call mode with the full `CvData` schema — guarantees well-formed JSON output. Returns the structured CV data.
+Accepts an uploaded PDF. Extracts raw text with pdfjs, then sends it to the AI provider with the full `CvData` JSON schema — guarantees well-formed output. Returns the structured CV data.
 
 ### `POST /api/tailor-cv`
-Accepts the current `CvData` and a `jobDescription` string. Sends both to Claude with a tailoring prompt. Claude:
+Accepts the current `CvData` and a `jobDescription` string. Sends both to the AI provider with a tailoring prompt. The AI:
 - Rewrites the **summary** to target the specific role
 - Rewords **experience bullet points** to surface relevant achievements and use JD keywords
 - Reorders **skills** to put the most relevant ones first
@@ -133,7 +133,7 @@ Template thumbnails are static PNG previews generated once during development an
 
 **Typst data injection** — CV data is passed as a JSON string via the compiler's `sys.inputs` mechanism. No string interpolation, no escaping concerns.
 
-**Claude tool-call output** — Both parse and tailor endpoints use Claude's tool-call feature with the `CvData` schema as the tool definition. This guarantees valid, schema-conforming JSON every time — no error-prone `JSON.parse` needed.
+**Structured output** — Both parse and tailor endpoints use the AI provider's structured output / JSON schema mode with the `CvData` schema. This guarantees valid, schema-conforming JSON every time. The AI provider is swappable via a simple interface — change one line in `src/lib/ai/index.ts` to switch between OpenAI, Anthropic, Gemini, etc.
 
 **Tailoring prompt constraints** — The system prompt for tailoring must explicitly say: *"Rewrite only the summary and bullet points. Do not change names, titles, companies, dates, or any factual field. Do not invent skills or experience that are not already present."* This keeps the output honest and trustworthy.
 
@@ -161,8 +161,8 @@ Template thumbnails are static PNG previews generated once during development an
     "next": "^15",
     "react": "^19",
     "react-dom": "^19",
-    "@anthropic-ai/sdk": "^0.36",
-    "pdfjs-dist": "^4.10",
+    "openai": "^4",
+    "pdfjs-dist": "^3.11",
     "@myriaddreamin/typst-ts-node-compiler": "latest",
     "@dnd-kit/core": "^6.3",
     "@dnd-kit/sortable": "^8"
@@ -179,7 +179,7 @@ shadcn/ui components added via CLI (no runtime dependency).
 1. Scaffold Next.js project, install dependencies, init shadcn/ui
 2. Define the `CvData` and `CvTemplate` TypeScript interfaces
 3. Build PDF text extraction (pdfjs wrapper)
-4. Build Claude parse integration — test with a real CV text sample
+4. Build AI provider abstraction + OpenAI implementation — test with a real CV text sample
 5. Build `/api/parse-cv` route wiring steps 3 + 4
 6. Write all 4 Typst template files with hardcoded fixture data; verify PDF output locally
 7. Build Typst compiler wrapper

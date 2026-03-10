@@ -1,65 +1,74 @@
-import Image from "next/image";
+"use client";
+
+import { useCvStore } from "@/hooks/use-cv-store";
+import { UploadScreen } from "@/components/upload-screen";
+import { CvEditor } from "@/components/editor/cv-editor";
+import { TemplatePicker } from "@/components/editor/template-picker";
+import { PdfPreview } from "@/components/editor/pdf-preview";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 export default function Home() {
+  const store = useCvStore();
+
+  // ── Upload phase ─────────────────────────────────────
+  if (store.phase === "upload") {
+    return (
+      <UploadScreen
+        isLoading={store.isLoading}
+        error={store.error}
+        onUpload={(file) => store.uploadAndParse(file)}
+      />
+    );
+  }
+
+  // ── Edit phase ───────────────────────────────────────
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="h-screen flex flex-col">
+      {/* Top bar */}
+      <header className="flex items-center justify-between px-4 py-2 border-b bg-background shrink-0">
+        <div className="flex items-center gap-3">
+          <h1 className="text-lg font-bold">CV Editor</h1>
+          <Button variant="ghost" size="sm" onClick={store.reset}>
+            Upload new CV
+          </Button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </header>
+
+      {/* Main layout: sidebar (editor + template) | preview */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Left panel: editor + template picker */}
+        <div className="w-[480px] shrink-0 border-r flex flex-col overflow-hidden">
+          {/* Template picker at top */}
+          <div className="p-4 border-b shrink-0 overflow-y-auto max-h-[320px]">
+            <TemplatePicker
+              selectedId={store.templateId}
+              accentColor={store.accentColor}
+              onSelectTemplate={store.setTemplateId}
+              onSelectColor={store.setAccentColor}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+
+          <Separator />
+
+          {/* Editor forms scroll area */}
+          <div className="flex-1 overflow-y-auto">
+            <CvEditor
+              cvData={store.cvData}
+              onChange={store.setCvData}
+            />
+          </div>
         </div>
-      </main>
+
+        {/* Right panel: live PDF preview */}
+        <div className="flex-1 p-4">
+          <PdfPreview
+            cvData={store.cvData}
+            templateId={store.templateId}
+            accentColor={store.accentColor}
+          />
+        </div>
+      </div>
     </div>
   );
 }

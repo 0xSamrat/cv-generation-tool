@@ -1,0 +1,79 @@
+{
+  "contact": {
+    "name": "Jane Doe",
+    "email": "jane@example.com",
+    "phone": "+1 555-0123",
+    "location": "San Francisco, CA",
+    "linkedin": "linkedin.com/in/janedoe",
+    "github": "github.com/janedoe"
+  },
+  "summary": "Full-stack engineer with 5+ years building scalable web applications. Passionate about developer experience, clean architecture, and shipping fast.",
+  "experience": [
+    {
+      "id": "exp-1",
+      "company": "Acme Corp",
+      "title": "Senior Software Engineer",
+      "location": "San Francisco, CA",
+      "startDate": "Mar 2022",
+      "endDate": "Present",
+      "bullets": [
+        "Led migration of monolith to microservices, reducing deploy times by 70%",
+        "Mentored 3 junior engineers through structured code review process",
+        "Designed real-time notification system handling 50k events/sec"
+      ]
+    },
+    {
+      "id": "exp-2",
+      "company": "StartupXYZ",
+      "title": "Software Engineer",
+      "location": "Remote",
+      "startDate": "Jun 2019",
+      "endDate": "Feb 2022",
+      "bullets": [
+        "Built customer dashboard from scratch using React and TypeScript",
+        "Implemented CI/CD pipeline reducing release cycle from 2 weeks to daily",
+        "Optimised PostgreSQL queries, improving API response times by 40%"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1",
+      "institution": "University of California, Berkeley",
+      "degree": "Bachelor of Science",
+      "field": "Computer Science",
+      "startDate": "Aug 2015",
+      "endDate": "May 2019",
+      "gpa": "3.8",
+      "notes": "Dean's List, Teaching Assistant for CS 61B"
+    }
+  ],
+  "skills": [
+    "TypeScript",
+    "React",
+    "Node.js",
+    "PostgreSQL",
+    "AWS",
+    "Docker",
+    "GraphQL",
+    "Python",
+    "Git",
+    "Kubernetes"
+  ],
+  "projects": [
+    {
+      "id": "proj-1",
+      "name": "DevTools CLI",
+      "description": "Open-source CLI tool for scaffolding full-stack projects with best practices baked in.",
+      "technologies": ["TypeScript", "Node.js", "Commander.js"],
+      "url": "github.com/janedoe/devtools-cli"
+    }
+  ],
+  "certifications": [
+    "AWS Solutions Architect – Associate"
+  ],
+  "languages": [
+    "English (Native)",
+    "Spanish (Conversational)"
+  ]
+}
