@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractTextFromPdf } from "@/lib/pdf-extract";
 import { ai } from "@/lib/ai";
+import { validateApiKey } from "@/lib/api-auth";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(req: NextRequest) {
+  const authError = validateApiKey(req);
+  if (authError) return authError;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file");

@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { compileCvPdf } from "@/lib/typst-compile";
 import { getTemplate } from "@/templates/registry";
+import { validateApiKey } from "@/lib/api-auth";
 import type { CvData } from "@/types/cv";
 
 const VALID_TEMPLATES = ["modern", "minimal", "sidebar", "academic"];
 
 export async function POST(req: NextRequest) {
+  const authError = validateApiKey(req);
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const { cvData, templateId, accentColor } = body as {

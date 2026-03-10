@@ -5,6 +5,7 @@ import { UploadScreen } from "@/components/upload-screen";
 import { CvEditor } from "@/components/editor/cv-editor";
 import { TemplatePicker } from "@/components/editor/template-picker";
 import { PdfPreview } from "@/components/editor/pdf-preview";
+import { TailorPanel } from "@/components/editor/tailor-panel";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
@@ -32,7 +33,40 @@ export default function Home() {
           <Button variant="ghost" size="sm" onClick={store.reset}>
             Upload new CV
           </Button>
+          {store.preTailorSnapshot && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={store.revertToSnapshot}
+            >
+              Revert to original
+            </Button>
+          )}
         </div>
+        <Button
+          size="sm"
+          onClick={async () => {
+            const res = await fetch("/api/generate-pdf", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                cvData: store.cvData,
+                templateId: store.templateId,
+                accentColor: store.accentColor,
+              }),
+            });
+            if (!res.ok) return;
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${store.cvData.contact.name || "cv"}.pdf`;
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+        >
+          Download PDF
+        </Button>
       </header>
 
       {/* Main layout: sidebar (editor + template) | preview */}
@@ -46,6 +80,17 @@ export default function Home() {
               accentColor={store.accentColor}
               onSelectTemplate={store.setTemplateId}
               onSelectColor={store.setAccentColor}
+            />
+          </div>
+
+          <Separator />
+
+          {/* Tailor to job description */}
+          <div className="p-4 border-b shrink-0">
+            <TailorPanel
+              cvData={store.cvData}
+              onTailored={store.setCvData}
+              onSaveSnapshot={store.saveSnapshot}
             />
           </div>
 

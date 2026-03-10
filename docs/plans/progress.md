@@ -15,7 +15,8 @@
 - [x] **Step 11:** Build template picker UI
 - [x] **Step 12:** Build live preview panel
 - [x] **Step 13:** Wire full upload → parse → edit flow
-- [ ] **Step 14:** Build job description panel + /api/tailor-cv route
-- [ ] **Step 15:** Add revert-to-original button
-- [ ] **Step 16:** Add download button
+- [x] **Step 13.5:** Add OpenAPI spec, Swagger UI (/docs), API key auth, GET /api/templates
+- [x] **Step 14:** Build job description panel + /api/tailor-cv route
+- [x] **Step 15:** Add revert-to-original button
+- [x] **Step 16:** Add download button
 - [ ] **Step 17:** End-to-end test
