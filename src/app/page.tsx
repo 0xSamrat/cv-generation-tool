@@ -86,7 +86,7 @@ export default function Home() {
           <Separator />
 
           {/* Tailor to job description */}
-          <div className="p-4 border-b shrink-0">
+          <div className="p-4 border-b shrink-0 max-h-[280px] overflow-y-auto">
             <TailorPanel
               cvData={store.cvData}
               onTailored={store.setCvData}
@@ -97,7 +97,7 @@ export default function Home() {
           <Separator />
 
           {/* Editor forms scroll area */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto min-h-0">
             <CvEditor
               cvData={store.cvData}
               onChange={store.setCvData}

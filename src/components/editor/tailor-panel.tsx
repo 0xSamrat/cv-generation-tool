@@ -57,6 +57,7 @@ export function TailorPanel({ cvData, onTailored, onSaveSnapshot }: TailorPanelP
         placeholder="Paste the job description here..."
         rows={5}
         disabled={isLoading}
+        className="max-h-[120px] overflow-y-auto resize-none"
       />
       <Button
         onClick={handleTailor}
@@ -73,10 +74,16 @@ export function TailorPanel({ cvData, onTailored, onSaveSnapshot }: TailorPanelP
         )}
       </Button>
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <p className="text-xs text-muted-foreground">
-        AI will rewrite your summary and bullet points to match this role.
-        Factual details (names, dates, companies) won&apos;t change.
-      </p>
+      <div className="text-xs text-muted-foreground space-y-1">
+        <p className="font-medium">AI will optimise your CV for ATS matching:</p>
+        <ul className="list-disc list-inside space-y-0.5 ml-1">
+          <li>Match keywords from the job description</li>
+          <li>Rewrite summary, bullets &amp; project descriptions</li>
+          <li>Adjust professional title to target role</li>
+          <li>Reorder skills by relevance</li>
+        </ul>
+        <p>Factual details (companies, dates, education) won&apos;t change.</p>
+      </div>
     </div>
   );
 }

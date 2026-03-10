@@ -45,6 +45,7 @@ src/
 │   │   ├── education-form.tsx      # Institution, degree, dates, GPA
 │   │   ├── skills-form.tsx         # Exports SkillGroupsForm (categorized) + TagListForm (flat)
 │   │   ├── projects-form.tsx       # Projects with tech tag input
+│   │   ├── hackathons-form.tsx     # Hackathons/achievements with editable section title
 │   │   ├── template-picker.tsx     # 5 template cards + accent colour picker
 │   │   ├── tailor-panel.tsx        # Paste job description → AI tailors CV
 │   │   └── pdf-preview.tsx         # Live PDF preview (debounced, iframe-based)
@@ -98,19 +99,32 @@ interface SkillGroup {
   items: string[];       // e.g. ["TypeScript", "Python", "Go"]
 }
 
+interface Achievement {
+  id: string;
+  title: string;          // e.g. "ETHGlobal Hackathon - 1st Place"
+  description: string;
+  date?: string;           // e.g. "March 2024"
+  url?: string;            // Clickable link in PDF
+}
+
 interface CvData {
   contact: Contact;
   summary: string;
-  experience: Experience[];   // Each has: id, company, title, location, startDate, endDate, bullets[]
-  education: Education[];     // Each has: id, institution, degree, field, startDate, endDate, gpa?, notes?
-  skills: SkillGroup[];       // Categorized skill groups (NOT flat string[])
-  projects: Project[];        // Each has: id, name, description, technologies[], url?
+  experience: Experience[];        // Each has: id, company, title, location, startDate, endDate, bullets[]
+  education: Education[];          // Each has: id, institution, degree, field, startDate, endDate, gpa?, notes?
+  skills: SkillGroup[];            // Categorized skill groups (NOT flat string[])
+  projects: Project[];             // Each has: id, name, description, technologies[], url?
+  hackathons: Achievement[];       // Hackathons, competitions, awards
+  hackathonsSectionTitle: string;  // Editable section heading (default: "Hackathons & Achievements")
   certifications: string[];
   languages: string[];
 }
 ```
 
-**Important:** Skills use categorized groups (`SkillGroup[]`), not a flat `string[]` array. This significantly improves ATS scoring because parsers understand skill groupings.
+**Important notes:**
+- Skills use categorized groups (`SkillGroup[]`), not a flat `string[]` array. This significantly improves ATS scoring.
+- `hackathonsSectionTitle` is user-editable — they can rename it to "Awards", "Competitions", etc.
+- All URLs (project, hackathon, LinkedIn, GitHub, website) are rendered as clickable `#link()` elements in the PDF.
 
 ---
 
