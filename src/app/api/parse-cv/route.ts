@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractTextFromPdf } from "@/lib/pdf-extract";
 import { ai } from "@/lib/ai";
-import { validateApiKey } from "@/lib/api-auth";
+import { authGuard } from "@/lib/auth-guard";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(req: NextRequest) {
-  const authError = validateApiKey(req);
-  if (authError) return authError;
+  const authResult = await authGuard(req);
+  if (authResult instanceof NextResponse) return authResult;
 
   try {
     const formData = await req.formData();

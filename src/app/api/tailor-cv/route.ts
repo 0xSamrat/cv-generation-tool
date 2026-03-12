@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ai } from "@/lib/ai";
-import { validateApiKey } from "@/lib/api-auth";
+import { authGuard } from "@/lib/auth-guard";
 import type { CvData } from "@/types/cv";
 
 export async function POST(req: NextRequest) {
-  const authError = validateApiKey(req);
-  if (authError) return authError;
+  const authResult = await authGuard(req);
+  if (authResult instanceof NextResponse) return authResult;
 
   try {
     const body = await req.json();
