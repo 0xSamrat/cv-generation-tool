@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useSession } from "next-auth/react";
 import type { CvData } from "@/types/cv";
 
 const emptyCv: CvData = {
@@ -59,6 +60,10 @@ export function useCvStore(): CvStore {
   const [isLoading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // ── Auth (for persistence) ──────────────────────────
+  const { data: session, status: sessionStatus } = useSession();
+  const isAuthenticated = sessionStatus === "authenticated" && !!session?.user;
+
   // Ref to always access latest cvData in callbacks without stale closures
   const cvDataRef = useRef(cvData);
   cvDataRef.current = cvData;
@@ -86,8 +91,18 @@ export function useCvStore(): CvStore {
         throw new Error(data.error || "Failed to parse CV");
       }
 
-      setCvData(data as CvData);
+      const parsed = data as CvData;
+      setCvData(parsed);
       setPhase("edit");
+
+      // Save the original parsed CV to DB (authenticated users only)
+      if (sessionStatus === "authenticated") {
+        fetch("/api/user/cv", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cvData: parsed }),
+        }).catch(() => {});
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -113,6 +128,33 @@ export function useCvStore(): CvStore {
     setError(null);
     setLoading(false);
   }, []);
+
+  // ── Load base CV from DB on mount (authenticated users only) ──
+  const hasLoadedRef = useRef(false);
+  useEffect(() => {
+    if (!isAuthenticated || hasLoadedRef.current) return;
+    hasLoadedRef.current = true;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/user/profile");
+        if (!res.ok) return;
+        const profile = await res.json();
+        if (profile.baseCvData && profile.baseCvData.contact) {
+          setCvData(profile.baseCvData);
+          setPhase("edit");
+        }
+        if (profile.preferredTemplateId) {
+          setTemplateId(profile.preferredTemplateId);
+        }
+        if (profile.preferredAccentColor) {
+          setAccentColor(profile.preferredAccentColor);
+        }
+      } catch {
+        // Silently fail — user can still use the app without persistence
+      }
+    })();
+  }, [isAuthenticated]);
 
   return {
     phase,
