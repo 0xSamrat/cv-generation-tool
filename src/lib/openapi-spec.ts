@@ -194,6 +194,72 @@ export const openApiSpec = {
         },
       },
     },
+    "/tailor-and-generate": {
+      post: {
+        summary: "Tailor CV and generate PDF in one call",
+        description:
+          "Combined endpoint for browser extensions: takes CV data + job description, tailors the CV using AI, then generates and returns a PDF. Single request, no intermediate steps.",
+        operationId: "tailorAndGenerate",
+        tags: ["Extension"],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  cvData: { $ref: "#/components/schemas/CvData" },
+                  jobDescription: {
+                    type: "string",
+                    description: "The job description to tailor the CV for",
+                  },
+                  templateId: {
+                    type: "string",
+                    enum: ["modern", "minimal", "sidebar", "academic", "professional"],
+                    description: "Template to use for PDF generation",
+                  },
+                  accentColor: {
+                    type: "string",
+                    pattern: "^#[0-9a-fA-F]{6}$",
+                    description: "Optional accent hex colour",
+                  },
+                },
+                required: ["cvData", "jobDescription", "templateId"],
+              },
+            },
+          },
+        },
+        responses: {
+          "200": {
+            description: "Tailored PDF binary",
+            content: {
+              "application/pdf": {
+                schema: {
+                  type: "string",
+                  format: "binary",
+                },
+              },
+            },
+          },
+          "400": {
+            description: "Invalid input",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Error" },
+              },
+            },
+          },
+          "500": {
+            description: "Server error",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/Error" },
+              },
+            },
+          },
+        },
+      },
+    },
     "/templates": {
       get: {
         summary: "List available templates",
