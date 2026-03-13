@@ -13,6 +13,7 @@ export interface IUser extends Document {
   salaryExpectation: string;
   // Base CV
   baseCvData: CvData | null;
+  baseCvPdfKey: string;
   preferredTemplateId: string;
   preferredAccentColor: string;
   // Progressive field learning
@@ -123,6 +124,7 @@ const UserSchema = new Schema<IUser>(
     salaryExpectation: { type: String, default: "" },
     // Base CV
     baseCvData: { type: CvDataSchema, default: null },
+    baseCvPdfKey: { type: String, default: "" },
     preferredTemplateId: { type: String, default: "professional" },
     preferredAccentColor: { type: String, default: "" },
     // Progressive field learning

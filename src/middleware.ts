@@ -36,6 +36,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  // Run middleware on app routes and API routes (skip static files, _next, etc.)
-  matcher: ["/app/:path*", "/api/:path*"],
+  matcher: ["/app/:path*", "/api/:path*", "/dashboard/:path*", "/editor/:path*", "/onboarding", "/settings", "/applications"],
 };

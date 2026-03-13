@@ -63,6 +63,8 @@ export function useCvStore(): CvStore {
   // ── Auth (for persistence) ──────────────────────────
   const { data: session, status: sessionStatus } = useSession();
   const isAuthenticated = sessionStatus === "authenticated" && !!session?.user;
+  const isAuthenticatedRef = useRef(isAuthenticated);
+  isAuthenticatedRef.current = isAuthenticated;
 
   // Ref to always access latest cvData in callbacks without stale closures
   const cvDataRef = useRef(cvData);
@@ -96,7 +98,7 @@ export function useCvStore(): CvStore {
       setPhase("edit");
 
       // Save the original parsed CV to DB (authenticated users only)
-      if (sessionStatus === "authenticated") {
+      if (isAuthenticatedRef.current) {
         fetch("/api/user/cv", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
