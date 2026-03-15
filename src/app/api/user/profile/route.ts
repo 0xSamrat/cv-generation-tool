@@ -17,14 +17,7 @@ export async function GET(req: NextRequest) {
     const user = await getAuthenticatedUser(userId);
 
     if (!user) {
-      // dev-user or api-key-user — return a minimal profile
-      return NextResponse.json({
-        userId,
-        email: "",
-        name: "",
-        onboardingComplete: false,
-        baseCvData: null,
-      });
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -60,13 +53,6 @@ export async function PATCH(req: NextRequest) {
   if (authResult instanceof NextResponse) return authResult;
 
   const { userId } = authResult;
-
-  if (userId === "dev-user" || userId === "api-key-user") {
-    return NextResponse.json(
-      { error: "Profile updates require authentication" },
-      { status: 403 }
-    );
-  }
 
   try {
     const body = await req.json();

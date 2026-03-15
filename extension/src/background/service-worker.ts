@@ -1,6 +1,7 @@
 import { isAuthenticated, initiateLogin, clearToken } from "./auth";
-import { pollMcpJobs } from "./api-client";
+import { pollMcpJobs, getApplications, getCvs } from "./api-client";
 import { addJobs, getAllJobs, toggleJob, removeJob, purgeExpired } from "../db/jobs-store";
+import { startApply, pauseApply, resumeApply, confirmSubmit, skipJob, getState } from "../engine/orchestrator";
 
 // Open side panel on extension icon click
 chrome.sidePanel
@@ -56,8 +57,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 });
 
-// Handle messages from side panel
+// Handle messages from side panel (skip messages meant for offscreen doc)
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message.target === "offscreen") return false; // Let offscreen doc handle it
+
   handleMessage(message).then(sendResponse).catch((err) => {
     sendResponse({ error: err.message });
   });
@@ -72,10 +75,13 @@ async function handleMessage(message: { type: string; [key: string]: unknown }):
     case "LOGIN":
       try {
         await initiateLogin();
-        return { authenticated: true };
-      } catch (err) {
-        return { authenticated: false, error: (err as Error).message };
+      } catch {
+        // initiateLogin opens webapp — not an error
       }
+      return { authenticated: false, openedWebApp: true };
+
+    case "CHECK_AUTH":
+      return { authenticated: await isAuthenticated() };
 
     case "LOGOUT":
       await clearToken();
@@ -91,6 +97,45 @@ async function handleMessage(message: { type: string; [key: string]: unknown }):
     case "REMOVE_JOB":
       await removeJob(message.jobId as string);
       return { success: true };
+
+    case "START_APPLY":
+      await startApply(message.cvId as string, message.templateId as string);
+      return { success: true };
+
+    case "PAUSE_APPLY":
+      await pauseApply();
+      return { success: true };
+
+    case "RESUME_APPLY":
+      await resumeApply();
+      return { success: true };
+
+    case "CONFIRM_SUBMIT":
+      await confirmSubmit();
+      return { success: true };
+
+    case "SKIP_JOB":
+      await skipJob();
+      return { success: true };
+
+    case "GET_APPLY_STATE":
+      return { state: getState() };
+
+    case "GET_HISTORY":
+      try {
+        const applications = await getApplications();
+        return { applications };
+      } catch {
+        return { applications: [] };
+      }
+
+    case "GET_CVS":
+      try {
+        const cvs = await getCvs();
+        return { cvs };
+      } catch {
+        return { cvs: [] };
+      }
 
     default:
       return { error: "Unknown message type" };

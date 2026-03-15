@@ -13,13 +13,6 @@ export async function PATCH(req: NextRequest) {
 
   const { userId } = authResult;
 
-  if (userId === "dev-user" || userId === "api-key-user") {
-    return NextResponse.json(
-      { error: "CV save requires authentication" },
-      { status: 403 }
-    );
-  }
-
   try {
     const body = await req.json();
     const { cvData } = body;

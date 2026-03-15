@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/hooks/use-auth";
+import { apiFetch } from "@/lib/api-fetch";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ interface Profile {
 }
 
 export default function SettingsPage() {
-  const { status } = useSession();
+  const { status } = useAuth();
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,7 +36,7 @@ export default function SettingsPage() {
       return;
     }
     if (status === "authenticated") {
-      fetch("/api/user/profile")
+      apiFetch("/api/user/profile")
         .then((res) => res.json())
         .then((data) => setProfile(data))
         .finally(() => setLoading(false));
@@ -50,7 +51,7 @@ export default function SettingsPage() {
     setSuccess(false);
 
     try {
-      const res = await fetch("/api/user/profile", {
+      const res = await apiFetch("/api/user/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

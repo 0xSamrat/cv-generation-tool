@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/hooks/use-auth";
 import type { CvData } from "@/types/cv";
 
 const emptyCv: CvData = {
@@ -61,8 +61,8 @@ export function useCvStore(): CvStore {
   const [error, setError] = useState<string | null>(null);
 
   // ── Auth (for persistence) ──────────────────────────
-  const { data: session, status: sessionStatus } = useSession();
-  const isAuthenticated = sessionStatus === "authenticated" && !!session?.user;
+  const { user, status: sessionStatus } = useAuth();
+  const isAuthenticated = sessionStatus === "authenticated" && !!user;
   const isAuthenticatedRef = useRef(isAuthenticated);
   isAuthenticatedRef.current = isAuthenticated;
 

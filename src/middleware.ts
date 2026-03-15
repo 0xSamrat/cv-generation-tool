@@ -1,10 +1,6 @@
-import NextAuth from "next-auth";
-import { authConfig } from "@/lib/auth.config";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-const { auth } = NextAuth(authConfig);
-
-export default auth((req) => {
+export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Public routes — no auth required
@@ -19,8 +15,12 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  // If not authenticated, redirect to login (pages) or return 401 (API)
-  if (!req.auth) {
+  // Check for Firebase ID token in __session cookie or Authorization header
+  const sessionCookie = req.cookies.get("__session")?.value;
+  const authHeader = req.headers.get("authorization");
+  const hasToken = !!sessionCookie || authHeader?.startsWith("Bearer ");
+
+  if (!hasToken) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json(
         { error: "Authentication required" },
@@ -33,8 +33,8 @@ export default auth((req) => {
   }
 
   return NextResponse.next();
-});
+}
 
 export const config = {
-  matcher: ["/app/:path*", "/api/:path*", "/dashboard/:path*", "/editor/:path*", "/onboarding", "/settings", "/applications"],
+  matcher: ["/app/:path*", "/api/:path*", "/dashboard", "/dashboard/:path*", "/editor/:path*", "/settings", "/applications"],
 };

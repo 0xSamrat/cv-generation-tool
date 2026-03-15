@@ -1,11 +1,21 @@
 "use client";
 
-import { useSession, signIn, signOut } from "next-auth/react";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase-client";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export function Header() {
-  const { data: session, status } = useSession();
+  const { user, status } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    document.cookie = "__session=; path=/; max-age=0";
+    router.push("/");
+  };
 
   return (
     <header className="border-b bg-background">
@@ -17,7 +27,7 @@ export function Header() {
         <div className="flex items-center gap-3">
           {status === "loading" ? (
             <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
-          ) : session?.user ? (
+          ) : user ? (
             <>
               <Link href="/dashboard">
                 <Button variant="ghost" size="sm">
@@ -35,32 +45,32 @@ export function Header() {
                 </Button>
               </Link>
               <button
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={handleSignOut}
                 className="text-sm text-muted-foreground hover:text-foreground"
               >
                 Sign out
               </button>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium hidden sm:inline">
-                  {session.user.name}
+                  {user.displayName}
                 </span>
-                {session.user.image ? (
+                {user.photoURL ? (
                   <img
-                    src={session.user.image}
-                    alt={session.user.name || "Profile"}
+                    src={user.photoURL}
+                    alt={user.displayName || "Profile"}
                     className="h-8 w-8 rounded-full"
                   />
                 ) : (
                   <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium">
-                    {session.user.name?.[0]?.toUpperCase() || "?"}
+                    {user.displayName?.[0]?.toUpperCase() || "?"}
                   </div>
                 )}
               </div>
             </>
           ) : (
-            <Button size="sm" onClick={() => signIn("google")}>
-              Sign in
-            </Button>
+            <Link href="/login">
+              <Button size="sm">Sign in</Button>
+            </Link>
           )}
         </div>
       </div>

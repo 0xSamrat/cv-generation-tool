@@ -1,11 +1,11 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export default function Home() {
-  const { data: session } = useSession();
+  const { user } = useAuth();
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center bg-background">
@@ -15,7 +15,7 @@ export default function Home() {
           Upload, edit, tailor, and download your CV as a professional
           ATS-optimized PDF.
         </p>
-        {session ? (
+        {user ? (
           <Link href="/dashboard">
             <Button size="lg">Go to Dashboard</Button>
           </Link>

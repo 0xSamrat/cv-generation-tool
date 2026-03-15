@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/hooks/use-auth";
+import { apiFetch } from "@/lib/api-fetch";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -25,7 +26,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function ApplicationsPage() {
-  const { status } = useSession();
+  const { status } = useAuth();
   const router = useRouter();
   const [apps, setApps] = useState<AppSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,15 +38,21 @@ export default function ApplicationsPage() {
       return;
     }
     if (status === "authenticated") {
-      fetch("/api/applications")
-        .then((res) => res.json())
-        .then((data) => setApps(data))
+      apiFetch("/api/applications")
+        .then((res) => {
+          if (!res.ok) throw new Error("Failed to fetch");
+          return res.json();
+        })
+        .then((data) => {
+          if (Array.isArray(data)) setApps(data);
+        })
+        .catch(() => setApps([]))
         .finally(() => setLoading(false));
     }
   }, [status, router]);
 
   async function handleStatusChange(appId: string, newStatus: string) {
-    const res = await fetch(`/api/applications/${appId}`, {
+    const res = await apiFetch(`/api/applications/${appId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
@@ -60,7 +67,7 @@ export default function ApplicationsPage() {
 
   async function handleDelete(appId: string) {
     if (!confirm("Delete this application record?")) return;
-    const res = await fetch(`/api/applications/${appId}`, { method: "DELETE" });
+    const res = await apiFetch(`/api/applications/${appId}`, { method: "DELETE" });
     if (res.ok) {
       setApps((prev) => prev.filter((a) => a._id !== appId));
     }

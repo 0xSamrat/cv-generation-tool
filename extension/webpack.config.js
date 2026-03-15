@@ -6,6 +6,7 @@ module.exports = {
     "background": "./src/background/service-worker.ts",
     "content-script": "./src/content-scripts/apply-engine.ts",
     "sidepanel": "./src/sidepanel/index.ts",
+    "offscreen": "./src/offscreen/offscreen.ts",
   },
   output: {
     path: path.resolve(__dirname, "dist"),
@@ -30,6 +31,7 @@ module.exports = {
         { from: "manifest.json", to: "manifest.json" },
         { from: "src/sidepanel/index.html", to: "sidepanel/index.html" },
         { from: "src/sidepanel/styles.css", to: "sidepanel/styles.css" },
+        { from: "src/offscreen/offscreen.html", to: "offscreen.html" },
         { from: "src/icons", to: "icons", noErrorOnMissing: true },
       ],
     }),

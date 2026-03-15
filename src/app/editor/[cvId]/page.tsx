@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback, use } from "react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/hooks/use-auth";
+import { apiFetch } from "@/lib/api-fetch";
 import { useRouter } from "next/navigation";
 import type { CvData } from "@/types/cv";
 import { CvEditor } from "@/components/editor/cv-editor";
@@ -17,7 +18,7 @@ export default function EditorPage({
   params: Promise<{ cvId: string }>;
 }) {
   const { cvId } = use(params);
-  const { status } = useSession();
+  const { status } = useAuth();
   const router = useRouter();
 
   const [cvData, setCvData] = useState<CvData | null>(null);
@@ -40,7 +41,7 @@ export default function EditorPage({
       saveTimeoutRef.current = setTimeout(async () => {
         setSaving(true);
         try {
-          await fetch(`/api/cvs/${cvId}`, {
+          await apiFetch(`/api/cvs/${cvId}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ cvData: data }),
@@ -71,7 +72,7 @@ export default function EditorPage({
 
     (async () => {
       try {
-        const res = await fetch(`/api/cvs/${cvId}`);
+        const res = await apiFetch(`/api/cvs/${cvId}`);
         if (!res.ok) {
           router.push("/dashboard");
           return;
@@ -125,7 +126,7 @@ export default function EditorPage({
         <Button
           size="sm"
           onClick={async () => {
-            const res = await fetch("/api/generate-pdf", {
+            const res = await apiFetch("/api/generate-pdf", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({

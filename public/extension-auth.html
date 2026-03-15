@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head><title>Extension Auth Bridge</title></head>
+<body>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyCX3it6kX8TRhXwj43HsORY4WHTuIc_zqk",
+    authDomain: "job-apply-f1767.firebaseapp.com",
+    projectId: "job-apply-f1767",
+    storageBucket: "job-apply-f1767.firebasestorage.app",
+    messagingSenderId: "515029327981",
+    appId: "1:515029327981:web:a47db278d18c4a15ff1f64",
+  });
+
+  const auth = getAuth(app);
+
+  // Only run inside an iframe from a chrome extension
+  if (window === window.top) {
+    document.body.textContent = "This page can only be used by the browser extension.";
+    throw new Error("Not in iframe");
+  }
+
+  function sendToParent(data) {
+    const origin = document.location.ancestorOrigins?.[0];
+    if (origin && origin.startsWith('chrome-extension://')) {
+      window.parent.postMessage(data, origin);
+    }
+    // If not in a chrome-extension iframe, don't send token anywhere
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      try {
+        const token = await user.getIdToken(true);
+        sendToParent({ type: "AUTH_TOKEN", token, email: user.email, displayName: user.displayName, uid: user.uid });
+      } catch {
+        sendToParent({ type: "AUTH_TOKEN", token: null });
+      }
+    } else {
+      sendToParent({ type: "AUTH_TOKEN", token: null });
+    }
+  });
+
+  window.addEventListener('message', async (event) => {
+    if (event.data?.type === 'GET_AUTH_STATE') {
+      const user = auth.currentUser;
+      if (user) {
+        const token = await user.getIdToken(true);
+        sendToParent({ type: "AUTH_TOKEN", token, email: user.email, displayName: user.displayName, uid: user.uid });
+      } else {
+        sendToParent({ type: "AUTH_TOKEN", token: null });
+      }
+    }
+  });
+</script>
+</body>
+</html>

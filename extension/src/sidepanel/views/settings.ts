@@ -1,4 +1,4 @@
-type NavigateFn = (view: "login" | "dashboard" | "history" | "settings") => void;
+type NavigateFn = (view: "login" | "dashboard" | "history" | "settings" | "applying") => void;
 
 export async function renderSettings(app: HTMLElement, navigate: NavigateFn) {
   const storage = await chrome.storage.local.get(["cv_tool_api_url", "autoApply"]);

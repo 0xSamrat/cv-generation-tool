@@ -6,6 +6,7 @@ export interface IUser extends Document {
   name: string;
   image: string;
   googleId: string;
+  firebaseUid: string;
   // Onboarding profile
   targetRole: string;
   workAuthorization: string;
@@ -117,6 +118,7 @@ const UserSchema = new Schema<IUser>(
     name: { type: String, required: true },
     image: { type: String, default: "" },
     googleId: { type: String, required: true, unique: true },
+    firebaseUid: { type: String, unique: true, sparse: true },
     // Onboarding profile
     targetRole: { type: String, default: "" },
     workAuthorization: { type: String, default: "" },

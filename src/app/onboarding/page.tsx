@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { useSession } from "next-auth/react";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { apiFetch } from "@/lib/api-fetch";
 
 export default function OnboardingPage() {
-  const { data: session, status, update } = useSession();
+  const { user, status } = useAuth();
   const router = useRouter();
 
   const [form, setForm] = useState({
@@ -21,17 +22,18 @@ export default function OnboardingPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  if (status === "loading") {
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login?callbackUrl=/onboarding");
+    }
+  }, [status, router]);
+
+  if (status === "loading" || status === "unauthenticated") {
     return (
       <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center">
         <p className="text-muted-foreground">Loading...</p>
       </div>
     );
-  }
-
-  if (status === "unauthenticated") {
-    router.push("/login?callbackUrl=/onboarding");
-    return null;
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -40,7 +42,7 @@ export default function OnboardingPage() {
     setError("");
 
     try {
-      const res = await fetch("/api/user/profile", {
+      const res = await apiFetch("/api/user/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -51,15 +53,14 @@ export default function OnboardingPage() {
       });
 
       if (!res.ok) {
-        setError("Failed to save profile. Please try again.");
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || `Failed to save profile (${res.status})`);
         return;
       }
 
-      // Update the session so middleware knows onboarding is complete
-      await update();
       router.push("/dashboard");
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setSaving(false);
     }
@@ -70,7 +71,7 @@ export default function OnboardingPage() {
       <Card className="max-w-lg w-full p-8 space-y-6">
         <div className="text-center space-y-2">
           <h1 className="text-2xl font-bold">
-            Welcome, {session?.user?.name?.split(" ")[0]}!
+            Welcome, {user?.displayName?.split(" ")[0]}!
           </h1>
           <p className="text-sm text-muted-foreground">
             Tell us a bit about yourself so we can tailor your experience.
@@ -146,16 +147,13 @@ export default function OnboardingPage() {
             <Button
               type="button"
               variant="ghost"
-              onClick={() => {
-                // Allow skipping — mark onboarding complete with empty fields
-                fetch("/api/user/profile", {
+              onClick={async () => {
+                await apiFetch("/api/user/profile", {
                   method: "PATCH",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ onboardingComplete: true }),
-                }).then(() => {
-                  update();
-                  router.push("/dashboard");
                 });
+                router.push("/dashboard");
               }}
             >
               Skip

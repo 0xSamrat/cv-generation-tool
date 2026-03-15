@@ -2,21 +2,32 @@ import { renderLogin } from "./views/login";
 import { renderJobDashboard } from "./views/job-dashboard";
 import { renderHistory } from "./views/history";
 import { renderSettings } from "./views/settings";
+import { renderApplyStatus, stopPolling } from "./views/apply-status";
 
 const app = document.getElementById("app")!;
 
-type View = "login" | "dashboard" | "history" | "settings";
+type View = "login" | "dashboard" | "history" | "settings" | "applying";
 let currentView: View = "login";
 
 async function init() {
   const response = await chrome.runtime.sendMessage({ type: "GET_AUTH_STATE" });
   if (response.authenticated) {
-    currentView = "dashboard";
+    // Check if we're mid-apply
+    const applyResponse = await chrome.runtime.sendMessage({ type: "GET_APPLY_STATE" });
+    const phase = applyResponse.state?.phase;
+    if (phase && phase !== "idle" && phase !== "complete") {
+      currentView = "applying";
+    } else {
+      currentView = "dashboard";
+    }
   }
   render();
 }
 
 export function navigate(view: View) {
+  if (currentView === "applying" && view !== "applying") {
+    stopPolling();
+  }
   currentView = view;
   render();
 }
@@ -34,6 +45,9 @@ function render() {
       break;
     case "settings":
       renderSettings(app, navigate);
+      break;
+    case "applying":
+      renderApplyStatus(app, navigate);
       break;
   }
 }

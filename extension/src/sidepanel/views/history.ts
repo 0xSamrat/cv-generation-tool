@@ -1,4 +1,4 @@
-type NavigateFn = (view: "login" | "dashboard" | "history" | "settings") => void;
+type NavigateFn = (view: "login" | "dashboard" | "history" | "settings" | "applying") => void;
 
 export async function renderHistory(app: HTMLElement, navigate: NavigateFn) {
   app.innerHTML = `

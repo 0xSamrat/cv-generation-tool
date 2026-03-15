@@ -1,10 +1,14 @@
 import type { LocalJob } from "../../types/job";
 
-type NavigateFn = (view: "login" | "dashboard" | "history" | "settings") => void;
+type NavigateFn = (view: "login" | "dashboard" | "history" | "settings" | "applying") => void;
 
 export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn) {
-  const response = await chrome.runtime.sendMessage({ type: "GET_JOBS" });
-  const jobs: LocalJob[] = response.jobs || [];
+  const [jobsResponse, cvsResponse] = await Promise.all([
+    chrome.runtime.sendMessage({ type: "GET_JOBS" }),
+    chrome.runtime.sendMessage({ type: "GET_CVS" }),
+  ]);
+  const jobs: LocalJob[] = jobsResponse.jobs || [];
+  const cvs: { _id: string; name: string }[] = cvsResponse.cvs || [];
 
   const pendingJobs = jobs.filter((j) => j.status === "pending");
   const selectedCount = pendingJobs.filter((j) => j.selected).length;
@@ -26,6 +30,21 @@ export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn)
       </label>
     </div>
 
+    ${cvs.length > 0 ? `
+      <div class="controls">
+        <div class="select-wrapper">
+          <label>CV to use</label>
+          <select id="cv-select">
+            ${cvs.map((cv) => `<option value="${cv._id}">${escapeHtml(cv.name)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    ` : `
+      <div style="font-size:12px;color:#ef4444;margin-bottom:12px">
+        No CVs found. Upload a CV on the web app first.
+      </div>
+    `}
+
     <div class="job-count">
       ${jobs.length} jobs (${selectedCount} selected)
     </div>
@@ -41,7 +60,7 @@ export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn)
       </div>
     `}
 
-    ${selectedCount > 0 ? `
+    ${selectedCount > 0 && cvs.length > 0 ? `
       <div style="margin-top:16px">
         <button class="btn btn-primary" id="apply-btn" style="width:100%">
           Apply to ${selectedCount} Selected Jobs
@@ -81,9 +100,13 @@ export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn)
   });
 
   // Apply button
-  document.getElementById("apply-btn")?.addEventListener("click", () => {
-    // TODO: Implement apply flow (Step 3.6)
-    alert("Apply flow coming soon!");
+  document.getElementById("apply-btn")?.addEventListener("click", async () => {
+    const cvSelect = document.getElementById("cv-select") as HTMLSelectElement;
+    const cvId = cvSelect?.value;
+    if (!cvId) return;
+    const templateId = "professional";
+    await chrome.runtime.sendMessage({ type: "START_APPLY", cvId, templateId });
+    navigate("applying");
   });
 }
 

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { useSession } from "next-auth/react";
+import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { apiFetch } from "@/lib/api-fetch";
 
 interface CvSummary {
   _id: string;
@@ -17,7 +18,7 @@ interface CvSummary {
 const MAX_CVS = 5;
 
 export default function DashboardPage() {
-  const { data: session, status } = useSession();
+  const { user, status } = useAuth();
   const router = useRouter();
   const [cvs, setCvs] = useState<CvSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,24 +34,14 @@ export default function DashboardPage() {
       return;
     }
     if (status === "authenticated") {
-      // Check if onboarding is complete
-      fetch("/api/user/profile")
-        .then((res) => res.json())
-        .then((profile) => {
-          if (!profile.onboardingComplete) {
-            router.push("/onboarding");
-            return;
-          }
-          fetchCvs();
-        })
-        .catch(() => fetchCvs());
+      fetchCvs();
     }
   }, [status, router]);
 
   async function fetchCvs() {
     setLoading(true);
     try {
-      const res = await fetch("/api/cvs");
+      const res = await apiFetch("/api/cvs");
       if (res.ok) {
         setCvs(await res.json());
       }
@@ -65,7 +56,7 @@ export default function DashboardPage() {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("/api/cvs", {
+      const res = await apiFetch("/api/cvs", {
         method: "POST",
         body: formData,
       });
@@ -85,7 +76,7 @@ export default function DashboardPage() {
 
   async function handleRename(cvId: string, newName: string) {
     if (!newName.trim()) return;
-    const res = await fetch(`/api/cvs/${cvId}`, {
+    const res = await apiFetch(`/api/cvs/${cvId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: newName.trim() }),
@@ -102,7 +93,7 @@ export default function DashboardPage() {
 
   async function handleDelete(cvId: string) {
     if (!confirm("Are you sure you want to delete this CV?")) return;
-    const res = await fetch(`/api/cvs/${cvId}`, { method: "DELETE" });
+    const res = await apiFetch(`/api/cvs/${cvId}`, { method: "DELETE" });
     if (res.ok) {
       setCvs((prev) => prev.filter((cv) => cv._id !== cvId));
     }
