@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authGuard } from "@/lib/auth-guard";
 import { connectDB } from "@/lib/db";
 import { McpJobQueue } from "@/models/mcp-job-queue";
+import { Job } from "@/models/job";
 
 // POST — receive jobs from MCP server
 export async function POST(req: NextRequest) {
@@ -29,6 +30,8 @@ export async function POST(req: NextRequest) {
     }
 
     await connectDB();
+
+    // Queue for extension polling (existing flow)
     await McpJobQueue.create({
       userId: authResult.userId,
       jobs: jobs.map((j: { title: string; company: string; url: string; location?: string; description?: string }) => ({
@@ -40,7 +43,32 @@ export async function POST(req: NextRequest) {
       })),
     });
 
-    return NextResponse.json({ queued: jobs.length });
+    // Also persist to Job collection for web app visibility
+    let persisted = 0;
+    for (const j of jobs) {
+      try {
+        await Job.findOneAndUpdate(
+          { userId: authResult.userId, url: j.url },
+          {
+            $setOnInsert: {
+              title: j.title,
+              company: j.company,
+              url: j.url,
+              location: j.location || "",
+              description: j.description || "",
+              source: "mcp",
+              status: "pending",
+            },
+          },
+          { upsert: true }
+        );
+        persisted++;
+      } catch {
+        // Duplicate URL for this user — skip
+      }
+    }
+
+    return NextResponse.json({ queued: jobs.length, persisted });
   } catch (error) {
     console.error("MCP jobs POST error:", error);
     return NextResponse.json(

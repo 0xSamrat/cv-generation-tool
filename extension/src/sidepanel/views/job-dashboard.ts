@@ -1,6 +1,6 @@
 import type { LocalJob } from "../../types/job";
 
-type NavigateFn = (view: "login" | "dashboard" | "history" | "settings" | "applying") => void;
+type NavigateFn = (view: "login" | "dashboard" | "history" | "settings" | "applying" | "profile") => void;
 
 export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn) {
   const [jobsResponse, cvsResponse] = await Promise.all([
@@ -17,6 +17,8 @@ export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn)
     <div class="header">
       <h2>Job Dashboard</h2>
       <div style="display:flex;gap:4px">
+        <button class="btn btn-sm btn-primary" id="refresh-btn">Refresh</button>
+        <button class="btn btn-sm btn-secondary" id="profile-btn">Profile</button>
         <button class="btn btn-sm btn-secondary" id="history-btn">History</button>
         <button class="btn btn-sm btn-secondary" id="settings-btn">Settings</button>
       </div>
@@ -38,6 +40,15 @@ export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn)
             ${cvs.map((cv) => `<option value="${cv._id}">${escapeHtml(cv.name)}</option>`).join("")}
           </select>
         </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <button class="btn btn-primary" id="autofill-btn" style="width:100%;padding:10px;font-size:14px">
+          Auto Fill This Page
+        </button>
+        <p style="font-size:11px;color:#6b7280;margin-top:4px;text-align:center">
+          Opens the current tab's job form and fills it using your CV
+        </p>
       </div>
     ` : `
       <div style="font-size:12px;color:#ef4444;margin-bottom:12px">
@@ -77,7 +88,17 @@ export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn)
     chrome.storage.local.set({ autoApply: toggle.checked });
   });
 
+  // Refresh button
+  document.getElementById("refresh-btn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("refresh-btn") as HTMLButtonElement;
+    btn.textContent = "Refreshing...";
+    btn.disabled = true;
+    await chrome.runtime.sendMessage({ type: "REFRESH_JOBS" });
+    renderJobDashboard(app, navigate);
+  });
+
   // Navigation
+  document.getElementById("profile-btn")?.addEventListener("click", () => navigate("profile"));
   document.getElementById("history-btn")?.addEventListener("click", () => navigate("history"));
   document.getElementById("settings-btn")?.addEventListener("click", () => navigate("settings"));
 
@@ -97,6 +118,36 @@ export async function renderJobDashboard(app: HTMLElement, navigate: NavigateFn)
       await chrome.runtime.sendMessage({ type: "REMOVE_JOB", jobId });
       renderJobDashboard(app, navigate);
     });
+  });
+
+  // Auto Fill current page button
+  document.getElementById("autofill-btn")?.addEventListener("click", async () => {
+    const cvSelect = document.getElementById("cv-select") as HTMLSelectElement;
+    const cvId = cvSelect?.value;
+    if (!cvId) return;
+
+    const btn = document.getElementById("autofill-btn") as HTMLButtonElement;
+    btn.textContent = "Filling...";
+    btn.disabled = true;
+
+    try {
+      const result = await chrome.runtime.sendMessage({ type: "QUICK_FILL", cvId });
+      if (result.error) {
+        btn.textContent = result.error;
+        btn.style.background = "#ef4444";
+      } else {
+        btn.textContent = `Filled ${result.filled || 0} fields`;
+        btn.style.background = "#22c55e";
+      }
+    } catch (err) {
+      btn.textContent = "Fill failed";
+      btn.style.background = "#ef4444";
+    }
+    setTimeout(() => {
+      btn.textContent = "Auto Fill This Page";
+      btn.disabled = false;
+      btn.style.background = "";
+    }, 3000);
   });
 
   // Apply button

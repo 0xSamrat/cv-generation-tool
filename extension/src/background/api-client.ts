@@ -84,3 +84,59 @@ export async function pollMcpJobs(): Promise<{ title: string; company: string; u
   const data = await res.json();
   return data.jobs || [];
 }
+
+export async function fetchApplyingJobs(): Promise<{ _id: string; title: string; company: string; url: string; location?: string; description?: string }[]> {
+  const res = await authFetch("/api/jobs?status=applying");
+  if (!res.ok) return [];
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+}
+
+export async function updateJobStatus(jobId: string, status: string): Promise<void> {
+  await authFetch(`/api/jobs/${jobId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+}
+
+export async function getApplyProfile(): Promise<{ profile: unknown | null }> {
+  const res = await authFetch("/api/user/apply-profile");
+  if (!res.ok) throw new Error("Failed to fetch profile");
+  return res.json();
+}
+
+export async function saveApplyProfile(profile: Record<string, unknown>): Promise<void> {
+  const res = await authFetch("/api/user/apply-profile", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(profile),
+  });
+  if (!res.ok) throw new Error("Failed to save profile");
+}
+
+export async function getFormFillMappings(data: {
+  fields: Array<{ selector: string; label: string; fieldType: string; name?: string; placeholder?: string; options?: string[]; required?: boolean }>;
+  cvData: { firstName: string; lastName: string; email: string; phone: string; linkedin?: string; github?: string; website?: string; location?: string; currentTitle?: string };
+  pageUrl: string;
+  pageTitle: string;
+}): Promise<{ mappings: Array<{ selector: string; value: string; action: string }> }> {
+  const res = await authFetch("/api/form-fill", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) throw new Error("Form fill mapping failed");
+  return res.json();
+}
+
+export async function updateJobStatusByUrl(jobUrl: string, status: string): Promise<void> {
+  // Find the backend job by URL and update its status
+  const res = await authFetch("/api/jobs");
+  if (!res.ok) return;
+  const jobs = await res.json();
+  const job = Array.isArray(jobs) ? jobs.find((j: { url: string }) => j.url === jobUrl) : null;
+  if (job) {
+    await updateJobStatus(job._id, status);
+  }
+}

@@ -94,6 +94,29 @@ async function updateView(app: HTMLElement, navigate: NavigateFn) {
     return;
   }
 
+  if (state.phase === "confirm_success") {
+    app.innerHTML = `
+      <div class="header">
+        <h2>Was it successful?</h2>
+      </div>
+      <div class="review-info">
+        <p>The form was submitted. Please check the opened tab.</p>
+        <p style="font-size:13px;color:#6b7280;margin-top:4px">Did the application submit successfully?</p>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="btn btn-primary" id="yes-btn" style="flex:1">Yes, it worked</button>
+        <button class="btn btn-secondary" id="no-btn" style="flex:1">No, it failed</button>
+      </div>
+    `;
+    document.getElementById("yes-btn")?.addEventListener("click", async () => {
+      await chrome.runtime.sendMessage({ type: "CONFIRM_SUCCESS" });
+    });
+    document.getElementById("no-btn")?.addEventListener("click", async () => {
+      await chrome.runtime.sendMessage({ type: "DENY_SUCCESS" });
+    });
+    return;
+  }
+
   if (state.phase === "paused_for_review") {
     app.innerHTML = `
       <div class="header">

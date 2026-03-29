@@ -5,7 +5,6 @@
   "description": "Tailor your CV and auto-apply to jobs with AI",
   "permissions": [
     "offscreen",
-    "sidePanel",
     "tabs",
     "scripting",
     "alarms",
@@ -18,11 +17,9 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "side_panel": {
-    "default_path": "sidepanel/index.html"
-  },
   "action": {
-    "default_title": "CV Tool"
+    "default_title": "CV Tool",
+    "default_popup": "sidepanel/index.html"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"

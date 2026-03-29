@@ -1,7 +1,7 @@
 import { openDB, type IDBPDatabase } from "idb";
 
 const DB_NAME = "cv-tool-jobs";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -20,6 +20,12 @@ export function getDB(): Promise<IDBPDatabase> {
         // Applied URLs store — permanent dedup ledger
         if (!db.objectStoreNames.contains("appliedUrls")) {
           db.createObjectStore("appliedUrls", { keyPath: "url" });
+        }
+
+        // Learned fields store — remembers user-entered values for form fields
+        if (!db.objectStoreNames.contains("learnedFields")) {
+          const lfStore = db.createObjectStore("learnedFields", { keyPath: "fieldKey" });
+          lfStore.createIndex("updatedAt", "updatedAt");
         }
       },
     });

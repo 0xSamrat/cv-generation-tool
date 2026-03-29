@@ -1,53 +1,16 @@
 import { isAuthenticated, initiateLogin, clearToken } from "./auth";
-import { pollMcpJobs, getApplications, getCvs } from "./api-client";
+import { pollMcpJobs, fetchApplyingJobs, updateJobStatus, getApplications, getCvs, getApplyProfile, saveApplyProfile } from "./api-client";
 import { addJobs, getAllJobs, toggleJob, removeJob, purgeExpired } from "../db/jobs-store";
-import { startApply, pauseApply, resumeApply, confirmSubmit, skipJob, getState } from "../engine/orchestrator";
+import { startApply, pauseApply, resumeApply, confirmSubmit, confirmSuccess, denySuccess, skipJob, getState } from "../engine/orchestrator";
+import { quickFillCurrentTab } from "../engine/quick-fill";
+import { saveLearnedField, saveLearnedFields, getAllLearnedFields } from "../db/learned-fields-store";
 
-// Open side panel on extension icon click
-chrome.sidePanel
-  .setPanelBehavior({ openPanelOnActionClick: true })
-  .catch(console.error);
-
-// Set up alarms
+// Purge expired jobs periodically (lightweight, no API calls)
 chrome.runtime.onInstalled.addListener(() => {
-  // Poll MCP jobs every 30 seconds
-  chrome.alarms.create("poll-mcp", { periodInMinutes: 0.5 });
-  // Purge expired jobs every 15 minutes
   chrome.alarms.create("purge-expired", { periodInMinutes: 15 });
 });
 
-// Handle alarms
 chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === "poll-mcp") {
-    const authed = await isAuthenticated();
-    if (!authed) return;
-
-    try {
-      const jobs = await pollMcpJobs();
-      if (jobs.length > 0) {
-        const result = await addJobs(
-          jobs.map((j) => ({
-            url: j.url,
-            title: j.title,
-            company: j.company,
-            location: j.location || "",
-            description: j.description || "",
-            source: "mcp" as const,
-          }))
-        );
-        if (result.imported > 0) {
-          // Update badge
-          const allJobs = await getAllJobs();
-          const pending = allJobs.filter((j) => j.status === "pending").length;
-          chrome.action.setBadgeText({ text: pending > 0 ? String(pending) : "" });
-          chrome.action.setBadgeBackgroundColor({ color: "#2563eb" });
-        }
-      }
-    } catch (err) {
-      console.error("MCP poll error:", err);
-    }
-  }
-
   if (alarm.name === "purge-expired") {
     try {
       await purgeExpired();
@@ -56,6 +19,65 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     }
   }
 });
+
+// Manual refresh — called when user clicks Refresh button
+async function refreshJobs(): Promise<{ imported: number; duplicates: number }> {
+  const authed = await isAuthenticated();
+  if (!authed) return { imported: 0, duplicates: 0 };
+
+  let totalImported = 0;
+  let totalDuplicates = 0;
+
+  // Fetch from MCP queue
+  try {
+    const jobs = await pollMcpJobs();
+    if (jobs.length > 0) {
+      const result = await addJobs(
+        jobs.map((j) => ({
+          url: j.url,
+          title: j.title,
+          company: j.company,
+          location: j.location || "",
+          description: j.description || "",
+          source: "mcp" as const,
+        }))
+      );
+      totalImported += result.imported;
+      totalDuplicates += result.duplicates;
+    }
+  } catch (err) {
+    console.error("MCP refresh error:", err);
+  }
+
+  // Fetch jobs triggered from web app
+  try {
+    const applyingJobs = await fetchApplyingJobs();
+    if (applyingJobs.length > 0) {
+      const result = await addJobs(
+        applyingJobs.map((j) => ({
+          url: j.url,
+          title: j.title,
+          company: j.company,
+          location: j.location || "",
+          description: j.description || "",
+          source: "mcp" as const,
+        }))
+      );
+      totalImported += result.imported;
+      totalDuplicates += result.duplicates;
+    }
+  } catch (err) {
+    console.error("Applying jobs refresh error:", err);
+  }
+
+  // Update badge
+  const allJobs = await getAllJobs();
+  const pending = allJobs.filter((j) => j.status === "pending").length;
+  chrome.action.setBadgeText({ text: pending > 0 ? String(pending) : "" });
+  chrome.action.setBadgeBackgroundColor({ color: "#2563eb" });
+
+  return { imported: totalImported, duplicates: totalDuplicates };
+}
 
 // Handle messages from side panel (skip messages meant for offscreen doc)
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -90,6 +112,9 @@ async function handleMessage(message: { type: string; [key: string]: unknown }):
     case "GET_JOBS":
       return { jobs: await getAllJobs() };
 
+    case "REFRESH_JOBS":
+      return await refreshJobs();
+
     case "TOGGLE_JOB":
       await toggleJob(message.jobId as string);
       return { success: true };
@@ -114,12 +139,50 @@ async function handleMessage(message: { type: string; [key: string]: unknown }):
       await confirmSubmit();
       return { success: true };
 
+    case "CONFIRM_SUCCESS":
+      await confirmSuccess();
+      return { success: true };
+
+    case "DENY_SUCCESS":
+      await denySuccess();
+      return { success: true };
+
     case "SKIP_JOB":
       await skipJob();
       return { success: true };
 
     case "GET_APPLY_STATE":
       return { state: getState() };
+
+    case "QUICK_FILL":
+      return await quickFillCurrentTab(message.cvId as string);
+
+    case "SAVE_LEARNED_FIELD":
+      await saveLearnedField(message.label as string, message.value as string);
+      return { success: true };
+
+    case "SAVE_LEARNED_FIELDS":
+      await saveLearnedFields(message.entries as Array<{ label: string; value: string }>);
+      return { success: true };
+
+    case "GET_LEARNED_FIELDS":
+      return { fields: await getAllLearnedFields() };
+
+    case "GET_APPLY_PROFILE":
+      try {
+        const profileRes = await getApplyProfile();
+        return profileRes;
+      } catch {
+        return { profile: null };
+      }
+
+    case "SAVE_APPLY_PROFILE":
+      try {
+        await saveApplyProfile(message.profile as Record<string, unknown>);
+        return { success: true };
+      } catch (err) {
+        return { error: (err as Error).message };
+      }
 
     case "GET_HISTORY":
       try {

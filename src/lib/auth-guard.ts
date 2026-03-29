@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { adminAuth } from "./firebase-admin";
 import { syncFirebaseUser } from "./user-sync";
 import { connectDB } from "./db";
 import { User } from "@/models/user";
+import { ApiKey } from "@/models/api-key";
 
 interface AuthResult {
   userId: string;
@@ -22,6 +24,30 @@ export async function authGuard(
     token = req.cookies.get("__session")?.value || null;
   }
 
+  // API key authentication (cvt_ prefix)
+  if (token?.startsWith("cvt_")) {
+    try {
+      await connectDB();
+      const keyHash = crypto.createHash("sha256").update(token).digest("hex");
+      const apiKey = await ApiKey.findOne({ keyHash });
+      if (!apiKey) {
+        return NextResponse.json(
+          { error: "Invalid API key." },
+          { status: 401 }
+        );
+      }
+      // Update lastUsedAt (fire-and-forget)
+      ApiKey.updateOne({ _id: apiKey._id }, { lastUsedAt: new Date() }).catch(() => {});
+      return { userId: apiKey.userId.toString() };
+    } catch {
+      return NextResponse.json(
+        { error: "API key verification failed." },
+        { status: 500 }
+      );
+    }
+  }
+
+  // Firebase token authentication
   if (token) {
     let decoded;
     try {

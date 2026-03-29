@@ -135,6 +135,19 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* Navigation */}
+      <div className="flex items-center gap-3">
+        <Button variant="outline" size="sm" onClick={() => router.push("/jobs")}>
+          Jobs
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => router.push("/applications")}>
+          Applications
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => router.push("/settings")}>
+          Settings
+        </Button>
+      </div>
+
       {error && (
         <p className="text-sm text-destructive bg-destructive/10 p-3 rounded">
           {error}
